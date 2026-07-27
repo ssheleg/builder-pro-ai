@@ -2,13 +2,16 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <!-- The two WKWebView-JIT entitlements Tauri v2 needs: writable+executable memory for the
+       JavaScriptCore JIT. Everything else is hardened-runtime's DEFAULT (library-validation ON,
+       DYLD_* env vars IGNORED). BL-174: the previous `disable-library-validation` +
+       `allow-dyld-environment-variables` (both `true`) were broader than required — they let a
+       launch-time attacker dyld-inject into the GUI (the IPC/Keychain control plane). The app loads
+       no unsigned dylibs (every Rust crate is statically linked), so neither is needed. Verify on
+       the next release's clean-VM smoke (BL-105) that the app still launches. -->
   <key>com.apple.security.cs.allow-jit</key>
   <true/>
   <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
-  <true/>
-  <key>com.apple.security.cs.disable-library-validation</key>
-  <true/>
-  <key>com.apple.security.cs.allow-dyld-environment-variables</key>
   <true/>
 </dict>
 </plist>

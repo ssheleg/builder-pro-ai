@@ -86,16 +86,26 @@ fn entitlements_plist_has_hardened_runtime_keys() {
     let raw = include_str!("../entitlements.plist");
     assert!(raw.contains("<!DOCTYPE plist"), "must be a plist doctype");
     assert!(raw.contains("<plist"), "must have a <plist> root");
-    // Hardened runtime for a WKWebView app that also embeds signed sidecars (spec §14.3): the app
-    // uses JS, so it needs the JIT / unsigned-executable-memory / library-validation exceptions
-    // WKWebView requires, plus allow-dyld-environment-variables for the sidecar launch.
+    // Hardened runtime for a WKWebView app: the JIT + unsigned-executable-memory exceptions
+    // JavaScriptCore requires. These two are the Tauri v2 minimum (BL-174).
     for key in [
         "com.apple.security.cs.allow-jit",
         "com.apple.security.cs.allow-unsigned-executable-memory",
+    ] {
+        assert!(raw.contains(key), "entitlements must declare {key}");
+    }
+    // BL-174: the dyld-injection surface is deliberately CLOSED — library-validation stays ON
+    // (default) and DYLD_* env vars are ignored (default). The app loads no unsigned dylibs (every
+    // Rust crate is statically linked), so neither exception is needed; keeping them would let a
+    // launch-time attacker dyld-inject into the GUI (the IPC/Keychain control plane).
+    for forbidden in [
         "com.apple.security.cs.disable-library-validation",
         "com.apple.security.cs.allow-dyld-environment-variables",
     ] {
-        assert!(raw.contains(key), "entitlements must declare {key}");
+        assert!(
+            !raw.contains(forbidden),
+            "entitlements must NOT declare {forbidden} (BL-174: closes the dyld-injection surface)"
+        );
     }
     // The app is deliberately NOT sandboxed — it orchestrates real terminals and spawns the two
     // launchd daemons — so the sandbox keys are intentionally ABSENT. `com.apple.security.inherit`

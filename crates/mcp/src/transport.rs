@@ -53,14 +53,23 @@ pub(crate) fn build_http_transport(
     url: &str,
     bearer: Option<&str>,
 ) -> StreamableHttpClientTransport<reqwest::Client> {
-    match bearer {
-        Some(token) => {
-            let config = StreamableHttpClientTransportConfig::with_uri(Arc::<str>::from(url))
-                .auth_header(token.to_string());
-            StreamableHttpClientTransport::from_config(config)
-        }
-        None => StreamableHttpClientTransport::from_uri(Arc::<str>::from(url)),
-    }
+    // BL-173: build the reqwest client with redirects DISABLED. The transport sends the resolved
+    // bearer on EVERY request (via `auth_header` below); reqwest's default follows 3xx and (by its
+    // own default) strips cross-host `Authorization` — but that stripping is a reqwest default, not
+    // an orchd guarantee, so the same bearer-exfil risk the OAuth token-exchange client disables
+    // redirects for (`orchd::connectors::accounts`) is closed here explicitly too: a consented MCP
+    // server issuing a 3xx can no longer forward the bearer to a redirect target. `Client::build`
+    // with `redirect::Policy::none()` is infallible in practice.
+    let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap_or_else(|_| reqwest::Client::new());
+    let config = StreamableHttpClientTransportConfig::with_uri(Arc::<str>::from(url));
+    let config = match bearer {
+        Some(token) => config.auth_header(token.to_string()),
+        None => config,
+    };
+    StreamableHttpClientTransport::with_client(client, config)
 }
 
 /// Build the child-process transport for a [`TransportConfig::Stdio`] server: spawn `command`

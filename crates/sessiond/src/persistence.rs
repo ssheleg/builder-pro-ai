@@ -944,6 +944,63 @@ impl Db {
         }
         Ok(out)
     }
+
+    /// Fetch a SINGLE persisted session by id (BL-182): the `GetSessionState` dispatch arm's
+    /// fallback previously called `list_sessions()` (every row) then a linear `.find()` — O(N) per
+    /// call. This is the O(1) `WHERE id = ?` equivalent, with the SAME SES-3 `running →
+    /// Exited{None}` lifecycle reconciliation as [`query_sessions`]. `Ok(None)` when not persisted.
+    pub fn get_session(&self, session_id: &str) -> Result<Option<SessionMeta>, PersistError> {
+        use rusqlite::OptionalExtension;
+        let row: Option<(String, String, String, String, String, i64, i64, String, Option<i64>, Option<String>, i64)> =
+            self.conn
+                .query_row(
+                    "SELECT id, workspace_id, title, shell, cwd, cols, rows,
+                            lifecycle, exit_code, exit_signal, created_at
+                     FROM session WHERE id = ?1",
+                    rusqlite::params![session_id],
+                    |r| {
+                        Ok((
+                            r.get(0)?,
+                            r.get(1)?,
+                            r.get(2)?,
+                            r.get(3)?,
+                            r.get(4)?,
+                            r.get(5)?,
+                            r.get(6)?,
+                            r.get(7)?,
+                            r.get(8)?,
+                            r.get(9)?,
+                            r.get(10)?,
+                        ))
+                    },
+                )
+                .optional()?;
+        let Some((id, workspace_id, title, shell, cwd, cols, rows_, tag, exit_code, exit_signal, created_at)) =
+            row
+        else {
+            return Ok(None);
+        };
+        let lifecycle = decode_lifecycle(&tag, exit_code, exit_signal)?;
+        // SES-3: a persisted `running` is a dead session's lie once read back → Exited{None}.
+        let lifecycle = if matches!(lifecycle, SessionLifecycle::Running) {
+            SessionLifecycle::Exited { code: None, signal: None }
+        } else {
+            lifecycle
+        };
+        Ok(Some(SessionMeta {
+            id,
+            workspace_id,
+            title,
+            shell,
+            cwd,
+            cols: cols as u16,
+            rows: rows_ as u16,
+            lifecycle,
+            waiting_for_input: false,
+            is_active: false,
+            created_at,
+        }))
+    }
 }
 
 #[cfg(test)]

@@ -533,6 +533,8 @@ pub fn register(
     write_stdin_locks: Arc<WriteStdinLocks>,
     workspace_roots: crate::commands::WorkspaceRootsSlot,
 ) {
+    // Clone for the on_conn closure (on_push below moves the original).
+    let workspace_roots_for_conn = workspace_roots.clone();
     let push_broker = broker.clone();
     client.on_push(move |push| {
         evict_write_lock_on_child_exited(&write_stdin_locks, &push);
@@ -545,8 +547,23 @@ pub fn register(
     // this flag starts correctly: if the daemon is already down when `register` runs, the replayed
     // `Disconnected` sets it immediately; if already up (the normal initial-connect case), the
     // replayed `Connected` leaves it `false` and emits nothing (see `map_conn_state` docs).
+    //
+    // BL-175: on `Disconnected`, reset the fs-command root guard to `NeverLoaded` so the
+    // post-reconnect path re-hydrates from the reconnected daemon BEFORE admitting any fs op.
+    // Without this the cache retains a stale `Loaded(map)` across a mid-session daemon bounce and
+    // can admit operations against roots the reconnected daemon no longer has (a DB reset, or a
+    // workspace removed by another client during the outage) — fail-closed semantics break across
+    // reconnect. `on_conn` replays the current state synchronously, so an already-down daemon at
+    // `register` time resets the cache here too (it was only ever `NeverLoaded` then).
+    let roots_for_conn = workspace_roots_for_conn;
+    let conn_broker = broker.clone();
     let seen_disconnected = std::sync::Mutex::new(false);
-    client.on_conn(move |state| broker.dispatch_conn(state, &seen_disconnected));
+    client.on_conn(move |state| {
+        if matches!(state, crate::socket_client::ConnState::Disconnected) {
+            *roots_for_conn.lock().unwrap() = crate::commands::WorkspaceRootsCache::NeverLoaded;
+        }
+        conn_broker.dispatch_conn(state, &seen_disconnected)
+    });
 }
 
 /// Wire a [`Broker`] into an `OrchdClient`'s push/conn callbacks (spec §9) — mirrors [`register`]

@@ -1240,15 +1240,14 @@ async fn dispatch_inner(
         Request::GetSessionState { session_id } => match deps.supervisor.meta(&session_id) {
             Ok(meta) => Response::Session(meta),
             Err(_) => {
-                // Fall back to the persisted row (an exited-and-reaped session).
+                // Fall back to the persisted row (an exited-and-reaped session). BL-182: O(1)
+                // by-id lookup instead of `list_sessions()` + linear `.find()`.
                 let db = deps.db.lock().await;
-                match db.list_sessions() {
-                    Ok(v) => match v.into_iter().find(|m| m.id == session_id) {
-                        Some(meta) => Response::Session(meta),
-                        None => Response::Error {
-                            code: "NoSuchSession".into(),
-                            message: format!("no session {session_id}"),
-                        },
+                match db.get_session(&session_id) {
+                    Ok(Some(meta)) => Response::Session(meta),
+                    Ok(None) => Response::Error {
+                        code: "NoSuchSession".into(),
+                        message: format!("no session {session_id}"),
                     },
                     Err(e) => err("DbError", e),
                 }
@@ -1384,6 +1383,15 @@ fn resolve_session_spec(
     cols: u16,
     rows: u16,
 ) -> Result<SessionSpec, Box<Response>> {
+    // BL-179: reject degenerate 0×0 (sub-1) dimensions up front — a 0 col/row produces a broken
+    // PTY (TIOCSWINSZ 0/0) that breaks TUIs and can divide-by-zero downstream. The wire types are
+    // u16, so only 0 needs rejecting.
+    if cols == 0 || rows == 0 {
+        return Err(Box::new(Response::Error {
+            code: "InvalidDimensions".into(),
+            message: format!("cols and rows must each be >= 1 (got cols={cols}, rows={rows})"),
+        }));
+    }
     // ---- Shell selection: explicit → $SHELL → /bin/zsh (all must be absolute). ----
     let shell_path = shell
         .filter(|s| !s.is_empty())

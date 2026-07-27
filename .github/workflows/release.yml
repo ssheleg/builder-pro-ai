@@ -129,10 +129,18 @@ jobs:
           tgz="$(find target src-tauri/target -path '*universal-apple-darwin/release/bundle/macos/*.app.tar.gz' ! -name '*.sig' 2>/dev/null | head -n1 || true)"
           if [ -n "$tgz" ]; then
             cp "$tgz" "dist-release/Builder-Pro-AI-${{ inputs.version }}-universal.app.tar.gz"
-            cp "${tgz}.sig" "dist-release/Builder-Pro-AI-${{ inputs.version }}-universal.app.tar.gz.sig"
-            echo "  found updater bundle: $tgz (+ .sig)"
+            # BL-177: the `.sig` is produced ONLY when TAURI_SIGNING_PRIVATE_KEY is set. Don't let a
+            # missing sig hard-fail the build (set -euo pipefail) — that contradicts the documented
+            # honest-degradation contract; degrade to a loud warning instead, so a release without
+            # the updater key still ships the .dmg (auto-update is simply disabled for it).
+            if [ -f "${tgz}.sig" ]; then
+              cp "${tgz}.sig" "dist-release/Builder-Pro-AI-${{ inputs.version }}-universal.app.tar.gz.sig"
+              echo "  found updater bundle: $tgz (+ .sig)"
+            else
+              echo "::warning::updater .app.tar.gz present but UNSIGNED (no .sig) — TAURI_SIGNING_PRIVATE_KEY is not set. The release ships; auto-update will NOT work for it (the client verifies the .sig against the embedded pubkey)."
+            fi
           else
-            echo "::warning::no updater .app.tar.gz produced — is TAURI_SIGNING_PRIVATE_KEY set? Auto-update will not work for this release."
+            echo "::warning::no updater .app.tar.gz produced — is TAURI_SIGNING_PRIVATE_KEY set / createUpdaterArtifacts on? Auto-update will not work for this release."
           fi
           ls -la dist-release
 
