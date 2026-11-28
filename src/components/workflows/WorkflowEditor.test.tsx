@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
 import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 
 vi.mock("../../ipc/orchd", () => ({
@@ -8,7 +8,7 @@ vi.mock("../../ipc/orchd", () => ({
 }));
 
 import { WorkflowEditor, validateWorkflow, type WorkflowDraft } from "./WorkflowEditor";
-import { useAppStore } from "../../store/store";
+import { useAppStore, type AppState } from "../../store/store";
 import { strings } from "../../strings";
 import type { Stage } from "../../ipc/orchd-types";
 
@@ -41,10 +41,11 @@ function draft(over: Partial<WorkflowDraft> = {}): WorkflowDraft {
 
 afterEach(cleanup);
 
-let upsertSpy: ReturnType<typeof vi.fn>;
+// vitest 4 types a bare vi.fn() as function-or-constructor; type it as the store's own action.
+let upsertSpy: Mock<AppState["upsertWorkflow"]>;
 
 beforeEach(() => {
-  upsertSpy = vi.fn().mockResolvedValue(undefined);
+  upsertSpy = vi.fn<AppState["upsertWorkflow"]>().mockResolvedValue(undefined as never);
   useAppStore.setState(
     { skills: [], projects: [], orchdDown: false, toast: null, toastQueue: [], upsertWorkflow: upsertSpy },
     false,
