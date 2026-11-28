@@ -115,8 +115,10 @@ class FakeTerminal {
   });
 }
 const terminals: FakeTerminal[] = [];
+// vitest 4: a mock that the code calls with `new` needs a `function` (or class) implementation; an arrow
+// throws "is not a constructor".
 vi.mock("@xterm/xterm", () => ({
-  Terminal: vi.fn((opts: Record<string, unknown>) => {
+  Terminal: vi.fn(function (opts: Record<string, unknown>) {
     const t = new FakeTerminal(opts);
     terminals.push(t);
     return t;
@@ -125,18 +127,22 @@ vi.mock("@xterm/xterm", () => ({
 
 const fitMock = vi.fn();
 vi.mock("@xterm/addon-fit", () => ({
-  FitAddon: vi.fn(() => ({ fit: fitMock, proposeDimensions: vi.fn() })),
+  FitAddon: vi.fn(function () {
+    return { fit: fitMock, proposeDimensions: vi.fn() };
+  }),
 }));
 
 const webglDispose = vi.fn();
 let contextLossCb: (() => void) | undefined;
 vi.mock("@xterm/addon-webgl", () => ({
-  WebglAddon: vi.fn(() => ({
-    dispose: webglDispose,
-    onContextLoss: (cb: () => void) => {
-      contextLossCb = cb;
-    },
-  })),
+  WebglAddon: vi.fn(function () {
+    return {
+      dispose: webglDispose,
+      onContextLoss: (cb: () => void) => {
+        contextLossCb = cb;
+      },
+    };
+  }),
 }));
 
 import { TerminalManager } from "./terminal-manager";
