@@ -195,7 +195,7 @@ declare it. Leaf tasks touch only their own leaf source + test files.
 
 **Interfaces:** Consumes: nothing (bootstrap). Produces: the Vite-at-root + `src-tauri/` Tauri crate layout from spec §4; a compiling Tauri app crate `builder-pro-ai` exposing one trivial command `#[tauri::command] fn ping() -> String` registered via `tauri::generate_handler![ping]`; pinned dependency manifests (spec §3 / Global Constraints); `tauri.conf.json` with `productName "Builder Pro AI"`, `identifier "ai.builderpro.desktop"`, `bundle.externalBin ["binaries/bpa-sessiond"]`. (This crate is the `src-tauri` workspace member that T2 wires into the root `[workspace]`; the broker/command modules land in T14–T18.)
 
-- [ ] **Step 1: Add `.gitignore` entries for build artifacts (so scaffolding does not commit `node_modules`/`target`/`dist`).** Append (do not duplicate existing lines) to `/Users/sshlg/DATA/builder-pro-ai/.gitignore`:
+- [ ] **Step 1: Add `.gitignore` entries for build artifacts (so scaffolding does not commit `node_modules`/`target`/`dist`).** Append (do not duplicate existing lines) to `<repo>/.gitignore`:
 
 ```gitignore
 # --- S0 scaffold ---
@@ -209,7 +209,7 @@ src-tauri/binaries/bpa-sessiond-*
 *.log
 ```
 
-- [ ] **Step 2: Write `package.json` with pinned frontend + Tauri deps.** Create `/Users/sshlg/DATA/builder-pro-ai/package.json`:
+- [ ] **Step 2: Write `package.json` with pinned frontend + Tauri deps.** Create `<repo>/package.json`:
 
 ```json
 {
@@ -252,7 +252,7 @@ src-tauri/binaries/bpa-sessiond-*
 }
 ```
 
-- [ ] **Step 3: Write the Tauri-flavored `vite.config.ts`.** Create `/Users/sshlg/DATA/builder-pro-ai/vite.config.ts`. Values are from spec §4 + the Tauri Vite recipe (research): `clearScreen:false`, fixed `port:5173` with `strictPort:true`, ignore `src-tauri` in the watcher, restrict `envPrefix` to `VITE_`/`TAURI_ENV_*`, and key `build.target`/`minify`/`sourcemap` off `TAURI_ENV_DEBUG`:
+- [ ] **Step 3: Write the Tauri-flavored `vite.config.ts`.** Create `<repo>/vite.config.ts`. Values are from spec §4 + the Tauri Vite recipe (research): `clearScreen:false`, fixed `port:5173` with `strictPort:true`, ignore `src-tauri` in the watcher, restrict `envPrefix` to `VITE_`/`TAURI_ENV_*`, and key `build.target`/`minify`/`sourcemap` off `TAURI_ENV_DEBUG`:
 
 ```ts
 import { defineConfig } from "vite";
@@ -292,7 +292,7 @@ export default defineConfig(async () => ({
 }));
 ```
 
-- [ ] **Step 4: Write `tsconfig.json` + `tsconfig.node.json`.** Create `/Users/sshlg/DATA/builder-pro-ai/tsconfig.json`:
+- [ ] **Step 4: Write `tsconfig.json` + `tsconfig.node.json`.** Create `<repo>/tsconfig.json`:
 
 ```json
 {
@@ -319,7 +319,7 @@ export default defineConfig(async () => ({
 }
 ```
 
-Create `/Users/sshlg/DATA/builder-pro-ai/tsconfig.node.json`:
+Create `<repo>/tsconfig.node.json`:
 
 ```json
 {
@@ -335,7 +335,7 @@ Create `/Users/sshlg/DATA/builder-pro-ai/tsconfig.node.json`:
 }
 ```
 
-- [ ] **Step 5: Write `index.html` + minimal React entry.** Create `/Users/sshlg/DATA/builder-pro-ai/index.html`:
+- [ ] **Step 5: Write `index.html` + minimal React entry.** Create `<repo>/index.html`:
 
 ```html
 <!doctype html>
@@ -352,13 +352,13 @@ Create `/Users/sshlg/DATA/builder-pro-ai/tsconfig.node.json`:
 </html>
 ```
 
-Create `/Users/sshlg/DATA/builder-pro-ai/src/vite-env.d.ts`:
+Create `<repo>/src/vite-env.d.ts`:
 
 ```ts
 /// <reference types="vite/client" />
 ```
 
-Create `/Users/sshlg/DATA/builder-pro-ai/src/App.tsx`:
+Create `<repo>/src/App.tsx`:
 
 ```tsx
 export default function App(): JSX.Element {
@@ -366,7 +366,7 @@ export default function App(): JSX.Element {
 }
 ```
 
-Create `/Users/sshlg/DATA/builder-pro-ai/src/main.tsx`:
+Create `<repo>/src/main.tsx`:
 
 ```tsx
 import React from "react";
@@ -380,7 +380,7 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
 );
 ```
 
-- [ ] **Step 6: Write the failing frontend smoke test.** Create `/Users/sshlg/DATA/builder-pro-ai/src/__tests__/smoke.test.ts`:
+- [ ] **Step 6: Write the failing frontend smoke test.** Create `<repo>/src/__tests__/smoke.test.ts`:
 
 ```ts
 import { describe, it, expect } from "vitest";
@@ -409,13 +409,13 @@ describe("scaffold smoke", () => {
 - [ ] **Step 7: Install deps and run the failing test.** Run:
 
 ```
-cd /Users/sshlg/DATA/builder-pro-ai && npm install
+cd <repo> && npm install
 ```
 
 Then `npx vitest run src/__tests__/smoke.test.ts`.
 Expected: PASS once `package.json` from Step 2 is in place (this test asserts the pins are already correct). If any pin is wrong the run FAILs with `expected '<wrong>' to be '<pinned>'`; fix the pin in `package.json` and re-run until green. (This test guards the Global-Constraints pins against drift in later tasks.)
 
-- [ ] **Step 8: Write `tauri.conf.json` with the locked build/bundle block.** Create `/Users/sshlg/DATA/builder-pro-ai/src-tauri/tauri.conf.json`. `beforeDevCommand`/`beforeBuildCommand`/`devUrl`/`frontendDist` and the `productName`/`identifier`/`version`/`bundle` block are locked by the assignment + spec §3/§8:
+- [ ] **Step 8: Write `tauri.conf.json` with the locked build/bundle block.** Create `<repo>/src-tauri/tauri.conf.json`. `beforeDevCommand`/`beforeBuildCommand`/`devUrl`/`frontendDist` and the `productName`/`identifier`/`version`/`bundle` block are locked by the assignment + spec §3/§8:
 
 ```json
 {
@@ -462,7 +462,7 @@ Expected: PASS once `package.json` from Step 2 is in place (this test asserts th
 
 Note: `entitlements.plist` is authored in T18; `binaries/bpa-sessiond-<triple>` files are produced by the build/sign scripts in T23–T25. Leaving `externalBin` pointed at a not-yet-present sidecar is fine for `--debug`/dev builds that do not bundle; the DoD build below uses `cargo build` + `npm run build` (which does not require the sidecar), and the full universal bundle is gated in T24.
 
-- [ ] **Step 9: Write `src-tauri/Cargo.toml` (the app crate manifest).** Create `/Users/sshlg/DATA/builder-pro-ai/src-tauri/Cargo.toml`. Pins from spec §3; `[lib]` `crate-type` includes `staticlib`/`cdylib`/`rlib` per Tauri 2 mobile-ready scaffolding:
+- [ ] **Step 9: Write `src-tauri/Cargo.toml` (the app crate manifest).** Create `<repo>/src-tauri/Cargo.toml`. Pins from spec §3; `[lib]` `crate-type` includes `staticlib`/`cdylib`/`rlib` per Tauri 2 mobile-ready scaffolding:
 
 ```toml
 [package]
@@ -494,7 +494,7 @@ serde_json = "1"
 custom-protocol = ["tauri/custom-protocol"]
 ```
 
-- [ ] **Step 10: Write `build.rs`, `main.rs`, `lib.rs` with the trivial `ping` command + plugin init.** Create `/Users/sshlg/DATA/builder-pro-ai/src-tauri/build.rs`:
+- [ ] **Step 10: Write `build.rs`, `main.rs`, `lib.rs` with the trivial `ping` command + plugin init.** Create `<repo>/src-tauri/build.rs`:
 
 ```rust
 fn main() {
@@ -502,7 +502,7 @@ fn main() {
 }
 ```
 
-Create `/Users/sshlg/DATA/builder-pro-ai/src-tauri/src/main.rs`:
+Create `<repo>/src-tauri/src/main.rs`:
 
 ```rust
 // Prevents an extra console window on Windows in release; harmless on macOS.
@@ -513,7 +513,7 @@ fn main() {
 }
 ```
 
-Create `/Users/sshlg/DATA/builder-pro-ai/src-tauri/src/lib.rs`:
+Create `<repo>/src-tauri/src/lib.rs`:
 
 ```rust
 //! Builder Pro AI — Tauri core (broker). S0 scaffold: plugin init + a smoke command.
@@ -538,7 +538,7 @@ pub fn run() {
 }
 ```
 
-- [ ] **Step 11: Write `capabilities/default.json` (baseline deny-by-default grants).** Create `/Users/sshlg/DATA/builder-pro-ai/src-tauri/capabilities/default.json`. Sidecar exec + scoped plugin grants are hardened in T18; this baseline enables the plugins the scaffold initializes so the app boots:
+- [ ] **Step 11: Write `capabilities/default.json` (baseline deny-by-default grants).** Create `<repo>/src-tauri/capabilities/default.json`. Sidecar exec + scoped plugin grants are hardened in T18; this baseline enables the plugins the scaffold initializes so the app boots:
 
 ```json
 {
@@ -559,19 +559,19 @@ pub fn run() {
 - [ ] **Step 12: Generate placeholder app icons + reserve the sidecar dir.** Run:
 
 ```
-cd /Users/sshlg/DATA/builder-pro-ai && npx tauri icon 2>/dev/null || (mkdir -p src-tauri/icons && npx tauri icon)
+cd <repo> && npx tauri icon 2>/dev/null || (mkdir -p src-tauri/icons && npx tauri icon)
 ```
 
 If no source PNG exists, `tauri icon` errors; in that case create a 1024×1024 solid PNG placeholder and re-run:
 
 ```
-cd /Users/sshlg/DATA/builder-pro-ai && node -e "const fs=require('fs');const s=1024;const hdr=Buffer.from('placeholder');fs.mkdirSync('src-tauri/icons',{recursive:true});" && npx @tauri-apps/cli icon src-tauri/app-icon.png 2>/dev/null || echo "supply src-tauri/app-icon.png (1024x1024) then run: npx tauri icon src-tauri/app-icon.png"
+cd <repo> && node -e "const fs=require('fs');const s=1024;const hdr=Buffer.from('placeholder');fs.mkdirSync('src-tauri/icons',{recursive:true});" && npx @tauri-apps/cli icon src-tauri/app-icon.png 2>/dev/null || echo "supply src-tauri/app-icon.png (1024x1024) then run: npx tauri icon src-tauri/app-icon.png"
 ```
 
 Then reserve the sidecar directory so the path in `externalBin` exists in git:
 
 ```
-mkdir -p /Users/sshlg/DATA/builder-pro-ai/src-tauri/binaries && touch /Users/sshlg/DATA/builder-pro-ai/src-tauri/binaries/.gitkeep
+mkdir -p <repo>/src-tauri/binaries && touch <repo>/src-tauri/binaries/.gitkeep
 ```
 
 Expected: `src-tauri/icons/{32x32.png,128x128.png,128x128@2x.png,icon.icns,icon.ico}` exist (referenced by `tauri.conf.json` `bundle.icon`) and `src-tauri/binaries/.gitkeep` exists.
@@ -584,7 +584,7 @@ rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
 Expected: both targets `installed` (or already-installed). This is required later for `--target universal-apple-darwin` (T24) and for building the per-arch sidecar (T23).
 
-- [ ] **Step 14: Write the failing Rust invoke smoke test.** Create `/Users/sshlg/DATA/builder-pro-ai/src-tauri/tests/invoke_smoke.rs`. This drives the `ping` command through a `tauri::test` mock app to prove the invoke surface + `generate_context!` compile and dispatch:
+- [ ] **Step 14: Write the failing Rust invoke smoke test.** Create `<repo>/src-tauri/tests/invoke_smoke.rs`. This drives the `ping` command through a `tauri::test` mock app to prove the invoke surface + `generate_context!` compile and dispatch:
 
 ```rust
 // Invoke smoke: builds a mock Tauri app and calls the `ping` command end-to-end.
@@ -636,7 +636,7 @@ tauri = { version = "2", features = ["test"] }
 - [ ] **Step 15: Run the Rust smoke test — confirm it exercises invoke.** Run:
 
 ```
-cargo test --manifest-path /Users/sshlg/DATA/builder-pro-ai/src-tauri/Cargo.toml --test invoke_smoke ping_returns_pong
+cargo test --manifest-path <repo>/src-tauri/Cargo.toml --test invoke_smoke ping_returns_pong
 ```
 
 Expected: FIRST run FAILs to compile if the `test` feature/dev-dependency is missing (error like `unresolved import tauri::test`); after Step 14's `[dev-dependencies]` addition it compiles and Expected: PASS (`test ping_returns_pong ... ok`). If the mock-invoke API surface differs at the pinned Tauri (2.11.x), consult `docs.rs/tauri/2.11` `tauri::test` and adjust `InvokeRequest` field set — the assertion `deserialize::<String>() == "pong"` is the locked contract.
@@ -644,13 +644,13 @@ Expected: FIRST run FAILs to compile if the `test` feature/dev-dependency is mis
 - [ ] **Step 16: Build the app crate + frontend (headless DoD).** Run:
 
 ```
-cargo build --manifest-path /Users/sshlg/DATA/builder-pro-ai/src-tauri/Cargo.toml
+cargo build --manifest-path <repo>/src-tauri/Cargo.toml
 ```
 
 Expected: PASS (compiles the `builder_pro_ai_lib` crate + `builder-pro-ai` bin with all four plugins). Then:
 
 ```
-cd /Users/sshlg/DATA/builder-pro-ai && npm run build
+cd <repo> && npm run build
 ```
 
 Expected: PASS — `tsc --noEmit` reports no type errors and `vite build` emits `dist/` (`build.target safari13`, minified since `TAURI_ENV_DEBUG` unset).
@@ -658,7 +658,7 @@ Expected: PASS — `tsc --noEmit` reports no type errors and `vite build` emits 
 - [ ] **Step 17: Window-opens verification (manual/dev, non-blocking DoD).** Run in a foreground shell:
 
 ```
-cd /Users/sshlg/DATA/builder-pro-ai && npm run tauri dev
+cd <repo> && npm run tauri dev
 ```
 
 Expected: the Vite dev server binds `localhost:5173` (strict) and the Tauri window titled "Builder Pro AI" opens showing "Builder Pro AI"; the devtools console `await window.__TAURI__.core.invoke('ping')` returns `"pong"`. Ctrl-C to stop. (Automated in the E2E task T23; here it is a smoke check.)
@@ -793,7 +793,7 @@ path = "src/main.rs"
 bpa-protocol = { workspace = true }
 ```
 
-- [ ] **Step 6: Write the root `[workspace]` `Cargo.toml`.** Create `/Users/sshlg/DATA/builder-pro-ai/Cargo.toml`. Members are locked (Global Constraints); the shared `[workspace.dependencies]` table pins the versions from spec §3 so member crates reference `{ workspace = true }` and stay consistent:
+- [ ] **Step 6: Write the root `[workspace]` `Cargo.toml`.** Create `<repo>/Cargo.toml`. Members are locked (Global Constraints); the shared `[workspace.dependencies]` table pins the versions from spec §3 so member crates reference `{ workspace = true }` and stay consistent:
 
 ```toml
 [workspace]
@@ -823,7 +823,7 @@ ts-rs = "10"
 
 Note: `alacritty_terminal` is pinned exact (0.24/0.25) by T8 at task time (spec §15 re-verify), so it is intentionally not listed here yet; T8 adds it to `[workspace.dependencies]` and its crate.
 
-- [ ] **Step 7: Convert `src-tauri/Cargo.toml` to consume the workspace.** Edit `/Users/sshlg/DATA/builder-pro-ai/src-tauri/Cargo.toml` from T1: add `src-tauri` under the root workspace by making `serde`/`serde_json` reference the workspace table, and add the workspace lint/edition inheritance. Replace the `serde`/`serde_json` lines under `[dependencies]`:
+- [ ] **Step 7: Convert `src-tauri/Cargo.toml` to consume the workspace.** Edit `<repo>/src-tauri/Cargo.toml` from T1: add `src-tauri` under the root workspace by making `serde`/`serde_json` reference the workspace table, and add the workspace lint/edition inheritance. Replace the `serde`/`serde_json` lines under `[dependencies]`:
 
 Old:
 ```toml
@@ -856,7 +856,7 @@ cargo build --workspace
 Expected: PASS — all three members (`builder-pro-ai`, `bpa-protocol`, `bpa-sessiond`) compile. Confirm the daemon binary exists:
 
 ```
-test -x /Users/sshlg/DATA/builder-pro-ai/target/debug/bpa-sessiond && /Users/sshlg/DATA/builder-pro-ai/target/debug/bpa-sessiond --version
+test -x <repo>/target/debug/bpa-sessiond && <repo>/target/debug/bpa-sessiond --version
 ```
 
 Expected: prints `bpa-sessiond 0.1.0`.
@@ -10334,7 +10334,7 @@ git add src-tauri/src/launchd.rs src-tauri/src/lib.rs src-tauri/Cargo.toml && gi
 - Create: `src/components/WorkspaceSidebar.tsx`
 - Create: `src/App.tsx`
 - Create: `src/main.tsx`
-- Modify (add RTL + jsdom devDeps): `/Users/sshlg/DATA/builder-pro-ai/package.json`
+- Modify (add RTL + jsdom devDeps): `<repo>/package.json`
 - Test (create): `src/components/StatusDot.test.tsx`, `src/components/DaemonBanner.test.tsx`, `src/components/TerminalTabs.test.tsx`, `src/App.test.tsx`
 
 **Depends on:** [T19] (`src/ipc/commands.ts`: `createSession`, `listSessions`, `listWorkspaces`, `createWorkspace`, `killSession`, `pickFolder`; `src/ipc/events.ts`: `onSessionCreated`, `onSessionStateChanged`, `onSessionExited`, `onWorkspaceCreated`, `onDaemonDisconnected`, `onDaemonReconnected`, and types `StateChangedPayload`/`ExitedPayload`), [T20] (`src/store/store.ts`: `useAppStore`, `AppState`), [T21] (`src/terminal/terminal-manager.ts`: `TerminalManager`)
@@ -10356,7 +10356,7 @@ git add src-tauri/src/launchd.rs src-tauri/src/lib.rs src-tauri/Cargo.toml && gi
 - Produces (`src/main.tsx`): React 19 root render (`createRoot(...).render(<StrictMode><App/></StrictMode>)`); no exports.
 
 - [ ] **Step 1: Add RTL + jsdom devDependencies.**
-  T22 is the first task that renders React components in tests, so it introduces RTL. Edit `/Users/sshlg/DATA/builder-pro-ai/package.json` `devDependencies` (added alongside the T1 entries, keeping the block alphabetized) so it contains these exact new keys:
+  T22 is the first task that renders React components in tests, so it introduces RTL. Edit `<repo>/package.json` `devDependencies` (added alongside the T1 entries, keeping the block alphabetized) so it contains these exact new keys:
   ```json
   "@testing-library/dom": "^10.4.0",
   "@testing-library/jest-dom": "^6.6.0",

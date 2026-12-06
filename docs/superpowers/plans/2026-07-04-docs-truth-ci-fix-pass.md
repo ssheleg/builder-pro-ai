@@ -529,7 +529,7 @@ git commit -m "ci: macOS workflow — all 8 gates + blocking coverage job (A20, 
 
 **Interfaces:** Consumes Task 13's workflow. Sequential — runs ONLY after all other tasks are merged into the branch.
 
-- [ ] **Step 1:** `gh repo create sshlg/builder-pro-ai --private --source /Users/sshlg/DATA/builder-pro-ai --remote origin` (do NOT `--push` yet). If the owner is refused, retry with `ssheleg/builder-pro-ai` and record which one won in the task report.
+- [ ] **Step 1:** `gh repo create sshlg/builder-pro-ai --private --source <repo> --remote origin` (do NOT `--push` yet). If the owner is refused, retry with `ssheleg/builder-pro-ai` and record which one won in the task report.
 - [ ] **Step 2:** Push: `git push -u origin main && git push -u origin worktree-docs-truth-ci`.
 - [ ] **Step 3:** Watch the branch run: `gh run list --branch worktree-docs-truth-ci --limit 1` then `gh run watch <id> --exit-status`. Expected: **both jobs green.** If a step fails: fix ONLY within this plan's file scope (CI yaml, scripts, docs); a product-code failure = NEEDS_CONTEXT (report the failing step's log excerpt).
 - [ ] **Step 4:** Add badge as README line 1: `![ci](https://github.com/<owner>/builder-pro-ai/actions/workflows/ci.yml/badge.svg)` (real owner from Step 1).

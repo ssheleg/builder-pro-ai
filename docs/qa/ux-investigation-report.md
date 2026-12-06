@@ -382,7 +382,7 @@ _(секции добавляются циклом фазы 2)_
 
 # Эпик G — Инсайты (G-01…G-08). Результаты инвестигейта
 
-Репо: `/Users/sshlg/DATA/builder-pro-ai` (main, v0.7.0). Read-only.
+Репо: `<repo>` (main, v0.7.0). Read-only.
 Тесты прогнаны: `npx vitest run src/components/idea/FormInsightDialog.test.tsx
 src/components/InsightsList.test.tsx src/components/idea/ResearchPane.test.tsx` → **30 passed**;
 `cargo test -p bpa-orchd --lib insight` → **22 passed** (включая
@@ -775,7 +775,7 @@ src/components/InsightsList.test.tsx src/components/idea/ResearchPane.test.tsx` 
 
 # Эпик C — Проект (C-01…C-09). Результаты инвестигейта
 
-Репо: `/Users/sshlg/DATA/builder-pro-ai` (main, v0.7.0). READ-ONLY.
+Репо: `<repo>` (main, v0.7.0). READ-ONLY.
 Модель: opus. Пути прослежены UI-контрол → ipc → command → wire → dispatch → persistence/export.
 Тесты (существующие, не менял): `cargo test -p bpa-orchd --lib -- create_project_creates_strategic_goal_and_ruleset_row remove_project_workspace_last_link_is_invariant archive_project_sets_status_archived archived_project_blocks_archive_project_again import_task_id_collision_is_conflict_and_rolls_back_everything create_project_workspace_linked_to_another_project_is_conflict` → **6 passed**.
 
@@ -1316,7 +1316,7 @@ src/components/InsightsList.test.tsx src/components/idea/ResearchPane.test.tsx` 
 
 # Эпик B — Workspace, файлы, терминал (B-01…B-14). Результаты инвестигейта
 
-Репо: `/Users/sshlg/DATA/builder-pro-ai` (main, v0.7.0). READ-ONLY.
+Репо: `<repo>` (main, v0.7.0). READ-ONLY.
 Тесты прогнаны:
 `npx vitest run TerminalTabs FileTree FilePreview CommandStrip WorkspaceSidebar FilesRail HomeView`
 → **85 passed**;
@@ -1506,7 +1506,7 @@ src/components/InsightsList.test.tsx src/components/idea/ResearchPane.test.tsx` 
 
 # Эпик I — Граф (I-01…I-09). Результаты инвестигейта
 
-Репо: `/Users/sshlg/DATA/builder-pro-ai` (main, v0.7.0). Read-only.
+Репо: `<repo>` (main, v0.7.0). Read-only.
 Модель: opus. Пути прослежены: UI-контрол → ipc-wrapper → Tauri command → wire verb → dispatch → `graph.rs`.
 Тесты прогнаны:
 `npx vitest run src/components/graph/GraphCanvas.test.tsx src/components/graph/graphMapping.test.ts src/components/graph/nodeRenderers.test.tsx` → **37 passed**;
